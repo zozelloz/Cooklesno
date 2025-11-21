@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clicker Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f0f23;
+            min-height: 100vh;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+
+        .container {
+            background: #1a1a2e;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #16213e;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #00d4ff 0%, #0066ff 100%);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .game-section {
+            background: #16213e;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #00d4ff33;
+        }
+
+        .section-title {
+            color: #00d4ff;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-section {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #00d4ff 0%, #0066ff 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.5);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .clicker-container {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+            height: 350px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #clickerImage {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4);
+            object-fit: contain;
+        }
+
+        #clickerImage:hover {
+            transform: scale(1.05);
+        }
+
+        #clickerImage:active {
+            transform: scale(0.95);
+        }
+
+        .click-effect {
+            position: absolute;
+            color: #00d4ff;
+            font-weight: bold;
+            font-size: 2em;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.8);
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px);
+            }
+        }
+
+        .placeholder {
+            width: 100%;
+            height: 100%;
+            border: 3px dashed #00d4ff33;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .placeholder-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .upgrades-section {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .upgrades-section::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .upgrades-section::-webkit-scrollbar-track {
+            background: #0f0f23;
+            border-radius: 10px;
+        }
+
+        .upgrades-section::-webkit-scrollbar-thumb {
+            background: #00d4ff;
+            border-radius: 10px;
+        }
+
+        .upgrade-card {
+            background: #0f0f23;
+            border: 2px solid #00d4ff33;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upgrade-card:hover:not(.disabled) {
+            border-color: #00d4ff;
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .upgrade-card.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .upgrade-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .upgrade-name {
+            font-weight: bold;
+            color: #00d4ff;
+            font-size: 1.1em;
+        }
+
+        .upgrade-cost {
+            background: #00d4ff22;
+            color: #00d4ff;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+
+        .upgrade-effect {
+            color: #aaa;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .upgrade-owned {
+            background: linear-gradient(135deg, #00d4ff 0%, #0066ff 100%);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 0.85em;
+            display: inline-block;
+        }
+
+        .achievements-section {
+            background: #16213e;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #00d4ff33;
+        }
+
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .achievement {
+            background: #0f0f23;
+            border: 2px solid #00d4ff33;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .achievement.unlocked {
+            border-color: #00d4ff;
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .achievement.locked {
+            opacity: 0.3;
+        }
+
+        .achievement-icon {
+            font-size: 2.5em;
+            margin-bottom: 8px;
+        }
+
+        .achievement-name {
+            font-size: 0.85em;
+            color: #00d4ff;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .achievement-desc {
+            font-size: 0.75em;
+            color: #888;
+        }
+
+        .achievement-new {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff0066;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-size: 0.7em;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎮 Clicker Pro</h1>
+            <p class="subtitle">Upload your image and start your clicking journey!</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">Total Clicks</div>
+                <div class="stat-value" id="totalClicks">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Per Click</div>
+                <div class="stat-value" id="perClick">1</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Per Second</div>
+                <div class="stat-value" id="cps">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Achievements</div>
+                <div class="stat-value" id="achievementCount">0/12</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="game-section">
+                <div class="section-title">🖱️ Clicker</div>
+                <div class="upload-section">
+                    <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                        📁 Upload Image
+                    </button>
+                    <input type="file" id="fileInput" accept="image/*">
+                </div>
+                <div class="clicker-container" id="clickerContainer">
+                    <div class="placeholder">
+                        <div class="placeholder-icon">🖼️</div>
+                        <div>Upload an image to begin</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-section">
+                <div class="section-title">⚡ Upgrades</div>
+                <div class="upgrades-section" id="upgradeGrid"></div>
+            </div>
+        </div>
+
+        <div class="achievements-section">
+            <div class="section-title">🏆 Achievements</div>
+            <div class="achievement-grid" id="achievementGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        let clicks = 0;
+        let clickPower = 1;
+        let autoClickPower = 0;
+        let totalClicksMade = 0;
+        
+        let upgrades = {
+            cursor: { name: 'Cursor', cost: 15, owned: 0, effect: 1, type: 'click', icon: '👆' },
+            doubleClick: { name: 'Double Click', cost: 50, owned: 0, effect: 2, type: 'click', icon: '✌️' },
+            autoClicker: { name: 'Auto Clicker', cost: 100, owned: 0, effect: 1, type: 'auto', icon: '🤖' },
+            megaCursor: { name: 'Mega Cursor', cost: 250, owned: 0, effect: 5, type: 'click', icon: '💪' },
+            superAuto: { name: 'Super Auto', cost: 500, owned: 0, effect: 3, type: 'auto', icon: '⚡' },
+            ultraClick: { name: 'Ultra Click', cost: 1000, owned: 0, effect: 10, type: 'click', icon: '💥' },
+            hyperAuto: { name: 'Hyper Auto', cost: 2500, owned: 0, effect: 8, type: 'auto', icon: '🚀' },
+            godMode: { name: 'God Mode', cost: 10000, owned: 0, effect: 50, type: 'click', icon: '👑' }
+        };
+
+        let achievements = [
+            { id: 'first', name: 'First Click', desc: 'Click once', icon: '🎯', unlocked: false, requirement: () => totalClicksMade >= 1 },
+            { id: 'hundred', name: 'Century', desc: '100 clicks', icon: '💯', unlocked: false, requirement: () => clicks >= 100 },
+            { id: 'thousand', name: 'Millennium', desc: '1,000 clicks', icon: '🌟', unlocked: false, requirement: () => clicks >= 1000 },
+            { id: 'tenk', name: 'Ten Thousand', desc: '10,000 clicks', icon: '✨', unlocked: false, requirement: () => clicks >= 10000 },
+            { id: 'hundredk', name: 'Power User', desc: '100,000 clicks', icon: '⭐', unlocked: false, requirement: () => clicks >= 100000 },
+            { id: 'firstUpgrade', name: 'Getting Started', desc: 'Buy first upgrade', icon: '🛒', unlocked: false, requirement: () => Object.values(upgrades).some(u => u.owned > 0) },
+            { id: 'fiveUpgrades', name: 'Shopping Spree', desc: 'Buy 5 upgrades', icon: '🛍️', unlocked: false, requirement: () => Object.values(upgrades).reduce((sum, u) => sum + u.owned, 0) >= 5 },
+            { id: 'tenUpgrades', name: 'Collector', desc: 'Buy 10 upgrades', icon: '🎁', unlocked: false, requirement: () => Object.values(upgrades).reduce((sum, u) => sum + u.owned, 0) >= 10 },
+            { id: 'autoClicker', name: 'Automation', desc: 'Get 10 CPS', icon: '🤖', unlocked: false, requirement: () => autoClickPower >= 10 },
+            { id: 'clickPower', name: 'Mighty Clicker', desc: '25 per click', icon: '💪', unlocked: false, requirement: () => clickPower >= 25 },
+            { id: 'godMode', name: 'Ascended', desc: 'Buy God Mode', icon: '👑', unlocked: false, requirement: () => upgrades.godMode.owned > 0 },
+            { id: 'millionaire', name: 'Millionaire', desc: '1,000,000 clicks', icon: '💎', unlocked: false, requirement: () => clicks >= 1000000 }
+        ];
+
+        const fileInput = document.getElementById('fileInput');
+        const clickerContainer = document.getElementById('clickerContainer');
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    clickerContainer.innerHTML = `<img id="clickerImage" src="${event.target.result}" alt="Clicker">`;
+                    document.getElementById('clickerImage').addEventListener('click', handleClick);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function handleClick(e) {
+            clicks += clickPower;
+            totalClicksMade++;
+            updateStats();
+
+            const effect = document.createElement('div');
+            effect.className = 'click-effect';
+            effect.textContent = `+${clickPower}`;
+            effect.style.left = e.offsetX + 'px';
+            effect.style.top = e.offsetY + 'px';
+            clickerContainer.appendChild(effect);
+
+            setTimeout(() => effect.remove(), 1000);
+            checkAchievements();
+        }
+
+        function updateStats() {
+            document.getElementById('totalClicks').textContent = formatNumber(clicks);
+            document.getElementById('cps').textContent = formatNumber(autoClickPower);
+            document.getElementById('perClick').textContent = formatNumber(clickPower);
+            renderUpgrades();
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(2) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num;
+        }
+
+        function buyUpgrade(type) {
+            const upgrade = upgrades[type];
+            const cost = Math.floor(upgrade.cost * Math.pow(1.15, upgrade.owned));
+
+            if (clicks >= cost) {
+                clicks -= cost;
+                upgrade.owned++;
+
+                if (upgrade.type === 'click') {
+                    clickPower += upgrade.effect;
+                } else if (upgrade.type === 'auto') {
+                    autoClickPower += upgrade.effect;
+                }
+
+                updateStats();
+                checkAchievements();
+            }
+        }
+
+        function renderUpgrades() {
+            const grid = document.getElementById('upgradeGrid');
+            grid.innerHTML = Object.entries(upgrades).map(([key, upgrade]) => {
+                const cost = Math.floor(upgrade.cost * Math.pow(1.15, upgrade.owned));
+                const canAfford = clicks >= cost;
+                const effectText = upgrade.type === 'click' ? `+${upgrade.effect} per click` : `+${upgrade.effect} per second`;
+
+                return `
+                    <div class="upgrade-card ${!canAfford ? 'disabled' : ''}" onclick="buyUpgrade('${key}')">
+                        <div class="upgrade-header">
+                            <div class="upgrade-name">${upgrade.icon} ${upgrade.name}</div>
+                            <div class="upgrade-cost">${formatNumber(cost)}</div>
+                        </div>
+                        <div class="upgrade-effect">${effectText}</div>
+                        ${upgrade.owned > 0 ? `<div class="upgrade-owned">Owned: ${upgrade.owned}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function checkAchievements() {
+            let newUnlocks = 0;
+            achievements.forEach(achievement => {
+                if (!achievement.unlocked && achievement.requirement()) {
+                    achievement.unlocked = true;
+                    achievement.new = true;
+                    newUnlocks++;
+                    setTimeout(() => achievement.new = false, 3000);
+                }
+            });
+            renderAchievements();
+        }
+
+        function renderAchievements() {
+            const grid = document.getElementById('achievementGrid');
+            const unlockedCount = achievements.filter(a => a.unlocked).length;
+            document.getElementById('achievementCount').textContent = `${unlockedCount}/${achievements.length}`;
+
+            grid.innerHTML = achievements.map(achievement => `
+                <div class="achievement ${achievement.unlocked ? 'unlocked' : 'locked'}">
+                    ${achievement.new ? '<div class="achievement-new">NEW!</div>' : ''}
+                    <div class="achievement-icon">${achievement.icon}</div>
+                    <div class="achievement-name">${achievement.name}</div>
+                    <div class="achievement-desc">${achievement.desc}</div>
+                </div>
+            `).join('');
+        }
+
+        setInterval(() => {
+            if (autoClickPower > 0) {
+                clicks += autoClickPower;
+                updateStats();
+                checkAchievements();
+            }
+        }, 1000);
+
+        renderUpgrades();
+        renderAchievements();
+    </script>
+</body>
+</html>
